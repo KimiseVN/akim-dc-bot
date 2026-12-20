@@ -44,6 +44,15 @@ async def _cleanup_http(bot: AkimBot) -> None:
         # Close is best-effort — we're about to try login again, and a
         # partial close is still better than leaking the session.
         pass
+    # discord.py keeps the closed ClientSession object; on the next
+    # bot.start() call it reuses that closed session and raises
+    # "RuntimeError: Session is closed". Reset it to MISSING so discord.py
+    # recreates the session lazily on the next request.
+    try:
+        http._HTTPClient__session = discord.utils.MISSING  # type: ignore[attr-defined]
+        http.connector = None  # type: ignore[attr-defined]
+    except Exception:
+        pass
 
 
 async def _start_bot_with_backoff(bot: AkimBot, token: str) -> None:

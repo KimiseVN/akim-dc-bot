@@ -155,7 +155,7 @@ class AkimBot(commands.Bot):
         intents.voice_states = True  # on_voice_state_update for voice rewards
         # message_content is a PRIVILEGED intent. Requesting it without
         # enabling it in the Discord Developer Portal makes the bot fail
-        # to log in (PrivilegedIntentsRequired) — every slash command then
+        # to login (PrivilegedIntentsRequired) — every slash command then
         # reports 'The application did not respond'. Keep it off by
         # default; the daily text reward simply skips its length check
         # when content is unavailable.
@@ -170,7 +170,7 @@ class AkimBot(commands.Bot):
 
     def is_owner(self, user_id: int, guild_owner_id: int | None) -> bool:
         """Return True when user_id is the guild owner OR a bot-level
-        super-user (SUPER_USER_IDS env var).  Pass guild.owner_id as the
+        super-user (SUPER_USER_IDS env nar).  Pass guild.owner_id as the
         second argument; None is treated as no-match (e.g. DM context)."""
         return user_id == guild_owner_id or user_id in self.settings.super_user_ids
 
@@ -296,11 +296,18 @@ class AkimBot(commands.Bot):
             for gid in sync_targets:
                 guild = discord.Object(id=gid)
                 self.tree.copy_global_to(guild=guild)
-                synced = await self.tree.sync(guild=guild)
-                log.info(
-                    "Synced %d commands to %s guild %s",
-                    len(synced), sync_label, gid,
-                )
+                try:
+                    synced = await self.tree.sync(guild=guild)
+                    log.info(
+                        "Synced %d commands to %s guild %s",
+                        len(synced), sync_label, gid,
+                    )
+                except discord.Forbidden:
+                    log.warning(
+                        "Missing Access syncing commands to guild %s —"
+                        "bot may have been removed or lacks applications.commands scope. Skipping.",
+                        gid,
+                    )
         else:
             synced = await self.tree.sync()
             log.info("Synced %d global commands", len(synced))
@@ -308,11 +315,11 @@ class AkimBot(commands.Bot):
     async def on_ready(self) -> None:
         log.info("Logged in as %s (id=%s)", self.user, self.user.id if self.user else None)
         await self.change_presence(
-            activity=discord.Game(name="/baodanh • /lfg"),
+            activity=discord.Game(name="/baodanh �" /lfg"),
             status=discord.Status.online,
         )
         # Guild whitelist sweep. Empty allowed_guild_ids = no enforcement
-        # (legacy behavior), so an accidentally-blank env var can't
+        # (legacy behavior). so an accidentally-blank env var can't
         # strand the bot by leaving every guild.
         allowed = self.settings.allowed_guild_ids
         if not allowed:
@@ -321,7 +328,7 @@ class AkimBot(commands.Bot):
         for guild in list(self.guilds):
             if guild.id not in allowed_set:
                 log.warning(
-                    "guild whitelist: leaving %s (%s) — not in "
+                    "guild whitelist: leaving %s (%s) —" not in "
                     "ALLOWED_GUILD_IDS",
                     guild.name, guild.id,
                 )
