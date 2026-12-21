@@ -223,6 +223,12 @@ _GRID_FONT_CHAIN = (
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
     "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
     "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
+    # Termux (Android): fonts live under $PREFIX, not /usr.
+    *(
+        (os.path.join(os.environ["PREFIX"], "share/fonts/TTF/DejaVuSans-Bold.ttf"),)
+        if os.environ.get("PREFIX")
+        else ()
+    ),
 )
 
 # Custom-emoji id extractor: matches `<:name:id>` or `<a:name:id>` and
