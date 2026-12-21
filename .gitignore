@@ -12,3 +12,6 @@ venv/
 *.log
 .pytest_cache/
 .claude/settings.local.json
+
+# DB backups (contain user data)
+backup_out/
